@@ -113,6 +113,10 @@
       color: #555;
     }
 
+    .bonus {
+      border: 2px solid var(--rot);
+    }
+
     .progress {
       height: 10px;
       background: #e7e7e7;
@@ -147,11 +151,23 @@
 
     <section id="quiz">
       <p class="muted">
-        Gib pro Frage deine Antwort und einen Songtitel oder Interpret*in ein.
+        Gib für jede Frage deine Antwort, den Songtitel und Interpret*in ein.
+        Am Ende folgt eine Bonusfrage zu den Gemeinsamkeiten der Songs.
         Deine Eingaben werden nur in diesem Browser auf diesem Gerät gespeichert.
       </p>
 
       <div id="questions"></div>
+
+      <div class="card bonus">
+        <h2>Bonusfrage</h2>
+        <p>Welche Gemeinsamkeit verbindet alle Songs miteinander?</p>
+
+        <label for="bonusAnswer">Deine Antwort</label>
+        <textarea
+          id="bonusAnswer"
+          placeholder="Was haben alle Songs gemeinsam?"
+        ></textarea>
+      </div>
 
       <button id="startMarking">
         Antworten abschließen und bewerten
@@ -161,7 +177,14 @@
     <section id="marking" hidden>
       <h2>Selbstbewertung</h2>
 
-      <div class="progress" aria-label="Bewertungsfortschritt">
+      <div
+        class="progress"
+        role="progressbar"
+        aria-label="Bewertungsfortschritt"
+        aria-valuemin="0"
+        aria-valuemax="31"
+        aria-valuenow="0"
+      >
         <div id="bar"></div>
       </div>
 
@@ -208,7 +231,8 @@
       "Frage 10"
     ];
 
-    const storageKey = "pubquiz-v1";
+    const totalMarkingItems = 31;
+    const storageKey = "pubquiz-v2";
 
     let state = loadState();
     let markingIndex = 0;
@@ -217,9 +241,11 @@
       return {
         answers: questionLabels.map(() => ({
           answer: "",
-          song: ""
+          songTitle: "",
+          artist: ""
         })),
-        marks: Array(20).fill(null)
+        bonusAnswer: "",
+        marks: Array(totalMarkingItems).fill(null)
       };
     }
 
@@ -230,12 +256,12 @@
         if (
           savedState &&
           savedState.answers?.length === 10 &&
-          savedState.marks?.length === 20
+          savedState.marks?.length === totalMarkingItems
         ) {
           return savedState;
         }
       } catch (error) {
-        // Falls gespeicherte Daten nicht lesbar sind, startet das Quiz neu.
+        // Bei ungültigen gespeicherten Daten startet das Quiz neu.
       }
 
       return createEmptyState();
@@ -245,63 +271,109 @@
       try {
         localStorage.setItem(storageKey, JSON.stringify(state));
       } catch (error) {
-        // Das Quiz funktioniert auch, wenn der Browser lokales Speichern verhindert.
+        // Das Quiz funktioniert auch, wenn lokales Speichern nicht möglich ist.
       }
+    }
+
+    function createTextArea(id, labelText, placeholder, initialValue, onInput) {
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = labelText;
+
+      const field = document.createElement("textarea");
+      field.id = id;
+      field.placeholder = placeholder;
+      field.value = initialValue;
+
+      field.addEventListener("input", () => onInput(field.value));
+
+      return [label, field];
+    }
+
+    function createTextInput(id, labelText, placeholder, initialValue, onInput) {
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = labelText;
+
+      const field = document.createElement("input");
+      field.id = id;
+      field.type = "text";
+      field.placeholder = placeholder;
+      field.value = initialValue;
+
+      field.addEventListener("input", () => onInput(field.value));
+
+      return [label, field];
     }
 
     const questionsContainer = document.getElementById("questions");
 
-    questionLabels.forEach((label, index) => {
+    questionLabels.forEach((questionLabel, index) => {
       const card = document.createElement("div");
       card.className = "card";
 
       const heading = document.createElement("h2");
-      heading.textContent = label;
+      heading.textContent = questionLabel;
+      card.appendChild(heading);
 
-      const answerLabel = document.createElement("label");
-      answerLabel.htmlFor = `answer-${index}`;
-      answerLabel.textContent = "Deine Antwort";
+      const [answerLabel, answerField] = createTextArea(
+        `answer-${index}`,
+        "Deine Antwort",
+        "Deine Antwort",
+        state.answers[index].answer,
+        value => {
+          state.answers[index].answer = value;
+          saveState();
+        }
+      );
 
-      const answerField = document.createElement("textarea");
-      answerField.id = `answer-${index}`;
-      answerField.placeholder = "Deine Antwort";
+      const [songLabel, songField] = createTextInput(
+        `song-${index}`,
+        "Songtitel",
+        "Songtitel",
+        state.answers[index].songTitle,
+        value => {
+          state.answers[index].songTitle = value;
+          saveState();
+        }
+      );
 
-      const songLabel = document.createElement("label");
-      songLabel.htmlFor = `song-${index}`;
-      songLabel.textContent = "Songtitel oder Interpret*in";
-
-      const songField = document.createElement("input");
-      songField.id = `song-${index}`;
-      songField.type = "text";
-      songField.placeholder = "Songtitel oder Interpret*in";
-
-      answerField.value = state.answers[index].answer;
-      songField.value = state.answers[index].song;
-
-      answerField.addEventListener("input", () => {
-        state.answers[index].answer = answerField.value;
-        saveState();
-      });
-
-      songField.addEventListener("input", () => {
-        state.answers[index].song = songField.value;
-        saveState();
-      });
+      const [artistLabel, artistField] = createTextInput(
+        `artist-${index}`,
+        "Interpret*in",
+        "Name der Interpretin oder des Interpreten",
+        state.answers[index].artist,
+        value => {
+          state.answers[index].artist = value;
+          saveState();
+        }
+      );
 
       card.append(
-        heading,
         answerLabel,
         answerField,
         songLabel,
-        songField
+        songField,
+        artistLabel,
+        artistField
       );
 
       questionsContainer.appendChild(card);
     });
 
+    const bonusAnswerField = document.getElementById("bonusAnswer");
+    bonusAnswerField.value = state.bonusAnswer;
+
+    bonusAnswerField.addEventListener("input", () => {
+      state.bonusAnswer = bonusAnswerField.value;
+      saveState();
+    });
+
     const quizSection = document.getElementById("quiz");
     const markingSection = document.getElementById("marking");
     const resultSection = document.getElementById("result");
+    const progressBar = document.getElementById("bar");
+    const progressContainer = document.querySelector(".progress");
 
     document
       .getElementById("startMarking")
@@ -313,44 +385,70 @@
         showMarkingItem();
       });
 
+    function getMarkingItem(index) {
+      if (index < 30) {
+        const questionIndex = Math.floor(index / 3);
+        const itemWithinQuestion = index % 3;
+        const answer = state.answers[questionIndex];
+
+        if (itemWithinQuestion === 0) {
+          return {
+            label: `${questionLabels[questionIndex]} — Antwort`,
+            value: answer.answer
+          };
+        }
+
+        if (itemWithinQuestion === 1) {
+          return {
+            label: `${questionLabels[questionIndex]} — Songtitel`,
+            value: answer.songTitle
+          };
+        }
+
+        return {
+          label: `${questionLabels[questionIndex]} — Interpret*in`,
+          value: answer.artist
+        };
+      }
+
+      return {
+        label: "Bonusfrage — Gemeinsamkeit aller Songs",
+        value: state.bonusAnswer
+      };
+    }
+
     function showMarkingItem() {
-      if (markingIndex >= 20) {
+      if (markingIndex >= totalMarkingItems) {
         markingSection.hidden = true;
         resultSection.hidden = false;
 
         const score = state.marks.filter(mark => mark === true).length;
 
         document.getElementById("finalScore").textContent =
-          `${score} von 20 Punkten`;
+          `${score} von ${totalMarkingItems} Punkten`;
 
         document.getElementById("resultText").textContent =
-          score === 20
+          score === totalMarkingItems
             ? "Volle Punktzahl!"
             : "Deine selbst bewertete Punktezahl steht oben.";
 
-        document.getElementById("bar").style.width = "100%";
+        progressBar.style.width = "100%";
+        progressContainer.setAttribute("aria-valuenow", totalMarkingItems);
         saveState();
         return;
       }
 
-      const questionIndex = Math.floor(markingIndex / 2);
-      const isSongTitle = markingIndex % 2 === 1;
-
-      const itemType = isSongTitle ? "Songtitel oder Interpret*in" : "Deine Antwort";
+      const item = getMarkingItem(markingIndex);
 
       document.getElementById("markPrompt").textContent =
-        `Eintrag ${markingIndex + 1} von 20 — ` +
-        `${questionLabels[questionIndex]}: ${itemType}`;
-
-      const answer = isSongTitle
-        ? state.answers[questionIndex].song
-        : state.answers[questionIndex].answer;
+        `Eintrag ${markingIndex + 1} von ${totalMarkingItems} — ${item.label}`;
 
       document.getElementById("theirAnswer").textContent =
-        answer.trim() || "(Keine Antwort eingetragen)";
+        item.value.trim() || "(Keine Antwort eingetragen)";
 
-      document.getElementById("bar").style.width =
-        `${(markingIndex / 20) * 100}%`;
+      const progress = (markingIndex / totalMarkingItems) * 100;
+      progressBar.style.width = `${progress}%`;
+      progressContainer.setAttribute("aria-valuenow", markingIndex);
     }
 
     function markAnswer(isCorrect) {
