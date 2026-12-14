@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Pubquiz</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --rot: #ff0000;
+      --schwarz: #292929;
+      --grau: #f3f3f3;
+      --gruen: #005738;
+      --fehler: #910000;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--grau);
+      color: var(--schwarz);
+      font: 17px/1.5 Arial, Helvetica, sans-serif;
+    }
+
+    main {
+      width: min(100% - 28px, 680px);
+      margin: 28px auto;
+    }
+
+    header,
+    section,
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    header {
+      border-top: 8px solid var(--rot);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+      line-height: 1.2;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin: 18px 0 7px;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #777;
+      border-radius: 4px;
+      font: inherit;
+      color: var(--schwarz);
+      background: white;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: 4px;
+      padding: 12px 18px;
+      margin: 10px 8px 0 0;
+      background: var(--schwarz);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.mark {
+      background: var(--gruen);
+    }
+
+    button.wrong {
+      background: var(--fehler);
+    }
+
+    button.secondary {
+      background: #e7e7e7;
+      color: var(--schwarz);
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--rot);
+      outline-offset: 2px;
+    }
+
+    .muted {
+      color: #555;
+    }
+
+    .progress {
+      height: 10px;
+      background: #e7e7e7;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .progress div {
+      height: 100%;
+      width: 0;
+      background: var(--rot);
+      transition: width 0.2s;
+    }
+
+    .score {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>Pubquiz</h1>
+      <div>Antworten am Handy notieren und anschließend selbst bewerten.</div>
+    </header>
+
+    <section id="quiz">
+      <p class="muted">
+        Gib pro Frage deine Antwort und einen Songtitel ein.
+        Deine Eingaben werden nur in diesem Browser auf diesem Gerät gespeichert.
+      </p>
+
+      <div id="questions"></div>
+
+      <button id="startMarking">
+        Antworten abschließen und bewerten
+      </button>
+    </section>
+
+    <section id="marking" hidden>
+      <h2>Selbstbewertung</h2>
+
+      <div class="progress" aria-label="Bewertungsfortschritt">
+        <div id="bar"></div>
+      </div>
+
+      <p id="markPrompt"></p>
+
+      <div class="card">
+        <div id="theirAnswer"></div>
+
+        <p class="muted">
+          Vergleiche deine Eingabe mit der vorgelesenen Lösung.
+          Tippe dann auf „Richtig“ oder „Falsch“.
+        </p>
+
+        <button class="mark" id="correct">Richtig (+1 Punkt)</button>
+        <button class="wrong" id="incorrect">Falsch (+0 Punkte)</button>
+      </div>
+    </section>
+
+    <section id="result" hidden>
+      <h2>Quiz abgeschlossen</h2>
+
+      <p class="score" id="finalScore"></p>
+      <p id="resultText"></p>
+
+      <button class="secondary" id="editAnswers">Antworten ansehen</button>
+      <button class="secondary" id="restart">
+        Quiz auf diesem Gerät zurücksetzen
+      </button>
+    </section>
+  </main>
+
+  <script>
+    // Hier kannst du die Bezeichnungen an deine Fragen anpassen.
+    const questionLabels = [
+      "Frage 1",
+      "Frage 2",
+      "Frage 3",
+      "Frage 4",
+      "Frage 5",
+      "Frage 6",
+      "Frage 7",
+      "Frage 8",
+      "Frage 9",
+      "Frage 10"
+    ];
+
+    const storageKey = "pubquiz-v1";
+
+    let state = loadState();
+    let markingIndex = 0;
+
+    function createEmptyState() {
+      return {
+        answers: questionLabels.map(() => ({
+          answer: "",
+          song: ""
+        })),
+        marks: Array(20).fill(null)
+      };
+    }
+
+    function loadState() {
+      try {
+        const savedState = JSON.parse(localStorage.getItem(storageKey));
+
+        if (
+          savedState &&
+          savedState.answers?.length === 10 &&
+          savedState.marks?.length === 20
+        ) {
+          return savedState;
+        }
+      } catch (error) {
+        // Falls gespeicherte Daten nicht lesbar sind, startet das Quiz neu.
+      }
+
+      return createEmptyState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch (error) {
+        // Das Quiz funktioniert auch, wenn der Browser lokales Speichern verhindert.
+      }
+    }
+
+    const questionsContainer = document.getElementById("questions");
+
+    questionLabels.forEach((label, index) => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const heading = document.createElement("h2");
+      heading.textContent = label;
+
+      const answerLabel = document.createElement("label");
+      answerLabel.htmlFor = `answer-${index}`;
+      answerLabel.textContent = "Deine Antwort";
+
+      const answerField = document.createElement("textarea");
+      answerField.id = `answer-${index}`;
+      answerField.placeholder = "Deine Antwort";
+
+      const songLabel = document.createElement("label");
+      songLabel.htmlFor = `song-${index}`;
+      songLabel.textContent = "Songtitel";
+
+      const songField = document.createElement("input");
+      songField.id = `song-${index}`;
+      songField.type = "text";
+      songField.placeholder = "Songtitel";
+
+      answerField.value = state.answers[index].answer;
+      songField.value = state.answers[index].song;
+
+      answerField.addEventListener("input", () => {
+        state.answers[index].answer = answerField.value;
+        saveState();
+      });
+
+      songField.addEventListener("input", () => {
+        state.answers[index].song = songField.value;
+        saveState();
+      });
+
+      card.append(
+        heading,
+        answerLabel,
+        answerField,
+        songLabel,
+        songField
+      );
+
+      questionsContainer.appendChild(card);
+    });
+
+    const quizSection = document.getElementById("quiz");
+    const markingSection = document.getElementById("marking");
+    const resultSection = document.getElementById("result");
+
+    document
+      .getElementById("startMarking")
+      .addEventListener("click", () => {
+        quizSection.hidden = true;
+        resultSection.hidden = true;
+        markingSection.hidden = false;
+        markingIndex = 0;
+        showMarkingItem();
+      });
+
+    function showMarkingItem() {
+      if (markingIndex >= 20) {
+        markingSection.hidden = true;
+        resultSection.hidden = false;
+
+        const score = state.marks.filter(mark => mark === true).length;
+
+        document.getElementById("finalScore").textContent =
+          `${score} von 20 Punkten`;
+
+        document.getElementById("resultText").textContent =
+          score === 20
+            ? "Volle Punktzahl!"
+            : "Deine selbst bewertete Punktezahl steht oben.";
+
+        document.getElementById("bar").style.width = "100%";
+        saveState();
+        return;
+      }
+
+      const questionIndex = Math.floor(markingIndex / 2);
+      const isSongTitle = markingIndex % 2 === 1;
+
+      const itemType = isSongTitle ? "Songtitel" : "Deine Antwort";
+
+      document.getElementById("markPrompt").textContent =
+        `Eintrag ${markingIndex + 1} von 20 — ` +
+        `${questionLabels[questionIndex]}: ${itemType}`;
+
+      const answer = isSongTitle
+        ? state.answers[questionIndex].song
+        : state.answers[questionIndex].answer;
+
+      document.getElementById("theirAnswer").textContent =
+        answer.trim() || "(Keine Antwort eingetragen)";
+
+      document.getElementById("bar").style.width =
+        `${(markingIndex / 20) * 100}%`;
+    }
+
+    function markAnswer(isCorrect) {
+      state.marks[markingIndex] = isCorrect;
+      markingIndex++;
+      saveState();
+      showMarkingItem();
+    }
+
+    document
+      .getElementById("correct")
+      .addEventListener("click", () => markAnswer(true));
+
+    document
+      .getElementById("incorrect")
+      .addEventListener("click", () => markAnswer(false));
+
+    document
+      .getElementById("editAnswers")
+      .addEventListener("click", () => {
+        resultSection.hidden = true;
+        quizSection.hidden = false;
+      });
+
+    document
+      .getElementById("restart")
+      .addEventListener("click", () => {
+        const confirmed = confirm(
+          "Gespeicherte Antworten und Punktezahl auf diesem Gerät löschen?"
+        );
+
+        if (confirmed) {
+          localStorage.removeItem(storageKey);
+          state = createEmptyState();
+          location.reload();
+        }
+      });
+  </script>
+</body>
+</html>
