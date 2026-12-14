@@ -336,7 +336,7 @@
       const questionIndex = Math.floor(markingIndex / 2);
       const isSongTitle = markingIndex % 2 === 1;
 
-      const itemType = isSongTitle ? "Songtitel" : "Deine Antwort";
+      const itemType = isSongTitle ? "Songtitel oder Interpret*in" : "Deine Antwort";
 
       document.getElementById("markPrompt").textContent =
         `Eintrag ${markingIndex + 1} von 20 — ` +
