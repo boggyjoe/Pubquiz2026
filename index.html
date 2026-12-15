@@ -1,491 +1,488 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <title>Pubquiz</title>
-
-  <style>
-    :root {
-      color-scheme: light;
-      --rot: #ff0000;
-      --schwarz: #292929;
-      --grau: #f3f3f3;
-      --gruen: #005738;
-      --fehler: #910000;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--grau);
-      color: var(--schwarz);
-      font: 17px/1.5 Arial, Helvetica, sans-serif;
-    }
-
-    main {
-      width: min(100% - 28px, 680px);
-      margin: 28px auto;
-    }
-
-    header,
-    section,
-    .card {
-      background: white;
-      border-radius: 8px;
-      padding: 22px;
-      margin-bottom: 16px;
-    }
-
-    header {
-      border-top: 8px solid var(--rot);
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.8rem;
-      line-height: 1.2;
-    }
-
-    h2 {
-      margin-top: 0;
-    }
-
-    label {
-      display: block;
-      font-weight: 700;
-      margin: 18px 0 7px;
-    }
-
-    textarea,
-    input {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #777;
-      border-radius: 4px;
-      font: inherit;
-      color: var(--schwarz);
-      background: white;
-    }
-
-    textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    button {
-      border: 0;
-      border-radius: 4px;
-      padding: 12px 18px;
-      margin: 10px 8px 0 0;
-      background: var(--schwarz);
-      color: white;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button.mark {
-      background: var(--gruen);
-    }
-
-    button.wrong {
-      background: var(--fehler);
-    }
-
-    button.secondary {
-      background: #e7e7e7;
-      color: var(--schwarz);
-    }
-
-    button:focus-visible,
-    textarea:focus-visible,
-    input:focus-visible {
-      outline: 3px solid var(--rot);
-      outline-offset: 2px;
-    }
-
-    .muted {
-      color: #555;
-    }
-
-    .bonus {
-      border: 2px solid var(--rot);
-    }
-
-    .progress {
-      height: 10px;
-      background: #e7e7e7;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .progress div {
-      height: 100%;
-      width: 0;
-      background: var(--rot);
-      transition: width 0.2s;
-    }
-
-    .score {
-      font-size: 1.5rem;
-      font-weight: 800;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-  </style>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#ffffff">
+ <title>Pubquiz</title>
+ <style>
+ :root {
+ color-scheme: light;
+ --rot: #ff0000;
+ --schwarz: #292929;
+ --grau: #f3f3f3;
+ --gruen: #005738;
+ --fehler: #910000;
+ }
+ * {
+ box-sizing: border-box;
+ }
+ body {
+ margin: 0;
+ background: var(--grau);
+ color: var(--schwarz);
+ font: 17px/1.5 Arial, Helvetica, sans-serif;
+ }
+ main {
+ width: min(100% - 28px, 680px);
+ margin: 28px auto;
+ }
+ header,
+ section,
+ .card {
+ background: white;
+ border-radius: 8px;
+ padding: 22px;
+ margin-bottom: 16px;
+ }
+ header {
+ border-top: 8px solid var(--rot);
+ }
+ h1 {
+ margin: 0 0 6px;
+ font-size: 1.8rem;
+ line-height: 1.2;
+ }
+ h2 {
+ margin-top: 0;
+ }
+ label {
+ display: block;
+ font-weight: 700;
+ margin: 18px 0 7px;
+ }
+ textarea,
+ input {
+ width: 100%;
+ padding: 12px;
+ border: 1px solid #777;
+ border-radius: 4px;
+ font: inherit;
+ color: var(--schwarz);
+ background: white;
+ }
+ textarea {
+ min-height: 100px;
+ resize: vertical;
+ }
+ button {
+ border: 0;
+ border-radius: 4px;
+ padding: 12px 18px;
+ margin: 10px 8px 0 0;
+ background: var(--schwarz);
+ color: white;
+ font: inherit;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ button.mark {
+ background: var(--gruen);
+ }
+ button.wrong {
+ background: var(--fehler);
+ }
+ button.secondary {
+ background: #e7e7e7;
+ color: var(--schwarz);
+ }
+ button:focus-visible,
+ textarea:focus-visible,
+ input:focus-visible {
+ outline: 3px solid var(--rot);
+ outline-offset: 2px;
+ }
+ .muted {
+ color: #555;
+ }
+ .bonus {
+ border: 2px solid var(--rot);
+ }
+ .progress {
+ height: 10px;
+ background: #e7e7e7;
+ border-radius: 8px;
+ overflow: hidden;
+ }
+ .progress div {
+ height: 100%;
+ width: 0;
+ background: var(--rot);
+ transition: width 0.2s;
+ }
+ .score {
+ font-size: 1.5rem;
+ font-weight: 800;
+ }
+ [hidden] {
+ display: none !important;
+ }
+ </style>
 </head>
-
 <body>
-  <main>
-    <header>
-      <h1>Pubquiz</h1>
-      <div>Antworten am Handy notieren und anschließend selbst bewerten.</div>
-    </header>
+ <main>
+ <header>
+ <h1>Pubquiz</h1>
+ <div>Antworten am Handy notieren und anschließend selbst bewerten.</div>
+ </header>
 
-    <section id="quiz">
-      <p class="muted">
-        Gib für jede Frage deine Antwort, den Songtitel und Interpret*in ein.
-        Am Ende folgt eine Bonusfrage zu den Gemeinsamkeiten der Songs.
-        Deine Eingaben werden nur in diesem Browser auf diesem Gerät gespeichert.
-      </p>
+ <section id="quiz">
+ <p class="muted">
+ Gib für jede Frage deine Antwort, den Songtitel und Interpret*in ein.
+ Am Ende folgt eine Bonusfrage zu den Gemeinsamkeiten der Songs.
+ Deine Eingaben werden nur in diesem Browser auf diesem Gerät gespeichert.
+ </p>
 
-      <div id="questions"></div>
+ <div id="questions"></div>
 
-      <div class="card bonus">
-        <h2>Bonusfrage</h2>
-        <p>Welche Gemeinsamkeit verbindet alle Songs miteinander?</p>
+ <div class="card bonus">
+ <h2>Bonusfrage (5 Punkte)</h2>
+ <p>Welche Gemeinsamkeit verbindet alle Songs miteinander?</p>
+ <label for="bonusAnswer">Deine Antwort</label>
+ <textarea
+ id="bonusAnswer"
+ placeholder="Was haben alle Songs gemeinsam?"
+ ></textarea>
+ </div>
 
-        <label for="bonusAnswer">Deine Antwort</label>
-        <textarea
-          id="bonusAnswer"
-          placeholder="Was haben alle Songs gemeinsam?"
-        ></textarea>
-      </div>
+ <button id="startMarking">
+ Antworten abschließen und bewerten
+ </button>
+ </section>
 
-      <button id="startMarking">
-        Antworten abschließen und bewerten
-      </button>
-    </section>
+ <section id="marking" hidden>
+ <h2>Selbstbewertung</h2>
+ <div
+ class="progress"
+ role="progressbar"
+ aria-label="Bewertungsfortschritt"
+ aria-valuemin="0"
+ aria-valuemax="31"
+ aria-valuenow="0"
+ >
+ <div id="bar"></div>
+ </div>
 
-    <section id="marking" hidden>
-      <h2>Selbstbewertung</h2>
+ <p id="markPrompt"></p>
 
-      <div
-        class="progress"
-        role="progressbar"
-        aria-label="Bewertungsfortschritt"
-        aria-valuemin="0"
-        aria-valuemax="31"
-        aria-valuenow="0"
-      >
-        <div id="bar"></div>
-      </div>
+ <div class="card">
+ <div id="theirAnswer"></div>
+ <p class="muted">
+ Vergleiche deine Eingabe mit der vorgelesenen Lösung.
+ Tippe dann auf „Richtig“ oder „Falsch“.
+ </p>
+ <button class="mark" id="correct">Richtig (+1 Punkt)</button>
+ <button class="wrong" id="incorrect">Falsch (+0 Punkte)</button>
+ </div>
+ </section>
 
-      <p id="markPrompt"></p>
+ <section id="result" hidden>
+ <h2>Quiz abgeschlossen</h2>
+ <p class="score" id="finalScore"></p>
+ <p id="resultText"></p>
+ <button class="secondary" id="editAnswers">Antworten ansehen</button>
+ <button class="secondary" id="restart">
+ Quiz auf diesem Gerät zurücksetzen
+ </button>
+ </section>
+ </main>
 
-      <div class="card">
-        <div id="theirAnswer"></div>
+ <script>
+ // Hier kannst du die Bezeichnungen an deine Fragen anpassen.
+ const questionLabels = [
+ "Frage 1",
+ "Frage 2",
+ "Frage 3",
+ "Frage 4",
+ "Frage 5",
+ "Frage 6",
+ "Frage 7",
+ "Frage 8",
+ "Frage 9",
+ "Frage 10"
+ ];
 
-        <p class="muted">
-          Vergleiche deine Eingabe mit der vorgelesenen Lösung.
-          Tippe dann auf „Richtig“ oder „Falsch“.
-        </p>
+ // Bewertungskonfiguration
+ const pointsPerAnswer = 1;
+ const bonusPoints = 5;
+ const totalMarkingItems = 31;
+ const maxScore = 30 * pointsPerAnswer + bonusPoints;
 
-        <button class="mark" id="correct">Richtig (+1 Punkt)</button>
-        <button class="wrong" id="incorrect">Falsch (+0 Punkte)</button>
-      </div>
-    </section>
+ const storageKey = "pubquiz-v2";
 
-    <section id="result" hidden>
-      <h2>Quiz abgeschlossen</h2>
+ let state = loadState();
+ let markingIndex = 0;
 
-      <p class="score" id="finalScore"></p>
-      <p id="resultText"></p>
+ function createEmptyState() {
+ return {
+ answers: questionLabels.map(() => ({
+ answer: "",
+ songTitle: "",
+ artist: ""
+ })),
+ bonusAnswer: "",
+ marks: Array(totalMarkingItems).fill(null)
+ };
+ }
 
-      <button class="secondary" id="editAnswers">Antworten ansehen</button>
-      <button class="secondary" id="restart">
-        Quiz auf diesem Gerät zurücksetzen
-      </button>
-    </section>
-  </main>
+ function loadState() {
+ try {
+ const savedState = JSON.parse(localStorage.getItem(storageKey));
+ if (
+ savedState &&
+ savedState.answers?.length === 10 &&
+ savedState.marks?.length === totalMarkingItems
+ ) {
+ return savedState;
+ }
+ } catch (error) {
+ // Bei ungültigen gespeicherten Daten startet das Quiz neu.
+ }
+ return createEmptyState();
+ }
 
-  <script>
-    // Hier kannst du die Bezeichnungen an deine Fragen anpassen.
-    const questionLabels = [
-      "Frage 1",
-      "Frage 2",
-      "Frage 3",
-      "Frage 4",
-      "Frage 5",
-      "Frage 6",
-      "Frage 7",
-      "Frage 8",
-      "Frage 9",
-      "Frage 10"
-    ];
+ function saveState() {
+ try {
+ localStorage.setItem(storageKey, JSON.stringify(state));
+ } catch (error) {
+ // Das Quiz funktioniert auch, wenn lokales Speichern nicht möglich ist.
+ }
+ }
 
-    const totalMarkingItems = 31;
-    const storageKey = "pubquiz-v2";
+ function createTextArea(id, labelText, placeholder, initialValue, onInput) {
+ const label = document.createElement("label");
+ label.htmlFor = id;
+ label.textContent = labelText;
 
-    let state = loadState();
-    let markingIndex = 0;
+ const field = document.createElement("textarea");
+ field.id = id;
+ field.placeholder = placeholder;
+ field.value = initialValue;
+ field.addEventListener("input", () => onInput(field.value));
 
-    function createEmptyState() {
-      return {
-        answers: questionLabels.map(() => ({
-          answer: "",
-          songTitle: "",
-          artist: ""
-        })),
-        bonusAnswer: "",
-        marks: Array(totalMarkingItems).fill(null)
-      };
-    }
+ return [label, field];
+ }
 
-    function loadState() {
-      try {
-        const savedState = JSON.parse(localStorage.getItem(storageKey));
+ function createTextInput(id, labelText, placeholder, initialValue, onInput) {
+ const label = document.createElement("label");
+ label.htmlFor = id;
+ label.textContent = labelText;
 
-        if (
-          savedState &&
-          savedState.answers?.length === 10 &&
-          savedState.marks?.length === totalMarkingItems
-        ) {
-          return savedState;
-        }
-      } catch (error) {
-        // Bei ungültigen gespeicherten Daten startet das Quiz neu.
-      }
+ const field = document.createElement("input");
+ field.id = id;
+ field.type = "text";
+ field.placeholder = placeholder;
+ field.value = initialValue;
+ field.addEventListener("input", () => onInput(field.value));
 
-      return createEmptyState();
-    }
+ return [label, field];
+ }
 
-    function saveState() {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(state));
-      } catch (error) {
-        // Das Quiz funktioniert auch, wenn lokales Speichern nicht möglich ist.
-      }
-    }
+ const questionsContainer = document.getElementById("questions");
 
-    function createTextArea(id, labelText, placeholder, initialValue, onInput) {
-      const label = document.createElement("label");
-      label.htmlFor = id;
-      label.textContent = labelText;
+ questionLabels.forEach((questionLabel, index) => {
+ const card = document.createElement("div");
+ card.className = "card";
 
-      const field = document.createElement("textarea");
-      field.id = id;
-      field.placeholder = placeholder;
-      field.value = initialValue;
+ const heading = document.createElement("h2");
+ heading.textContent = questionLabel;
+ card.appendChild(heading);
 
-      field.addEventListener("input", () => onInput(field.value));
+ const [answerLabel, answerField] = createTextArea(
+ `answer-${index}`,
+ "Deine Antwort",
+ "Deine Antwort",
+ state.answers[index].answer,
+ value => {
+ state.answers[index].answer = value;
+ saveState();
+ }
+ );
 
-      return [label, field];
-    }
+ const [songLabel, songField] = createTextInput(
+ `song-${index}`,
+ "Songtitel",
+ "Songtitel",
+ state.answers[index].songTitle,
+ value => {
+ state.answers[index].songTitle = value;
+ saveState();
+ }
+ );
 
-    function createTextInput(id, labelText, placeholder, initialValue, onInput) {
-      const label = document.createElement("label");
-      label.htmlFor = id;
-      label.textContent = labelText;
+ const [artistLabel, artistField] = createTextInput(
+ `artist-${index}`,
+ "Interpret*in",
+ "Name der Interpretin oder des Interpreten",
+ state.answers[index].artist,
+ value => {
+ state.answers[index].artist = value;
+ saveState();
+ }
+ );
 
-      const field = document.createElement("input");
-      field.id = id;
-      field.type = "text";
-      field.placeholder = placeholder;
-      field.value = initialValue;
+ card.append(
+ answerLabel,
+ answerField,
+ songLabel,
+ songField,
+ artistLabel,
+ artistField
+ );
 
-      field.addEventListener("input", () => onInput(field.value));
+ questionsContainer.appendChild(card);
+ });
 
-      return [label, field];
-    }
+ const bonusAnswerField = document.getElementById("bonusAnswer");
+ bonusAnswerField.value = state.bonusAnswer;
 
-    const questionsContainer = document.getElementById("questions");
+ bonusAnswerField.addEventListener("input", () => {
+ state.bonusAnswer = bonusAnswerField.value;
+ saveState();
+ });
 
-    questionLabels.forEach((questionLabel, index) => {
-      const card = document.createElement("div");
-      card.className = "card";
+ const quizSection = document.getElementById("quiz");
+ const markingSection = document.getElementById("marking");
+ const resultSection = document.getElementById("result");
+ const progressBar = document.getElementById("bar");
+ const progressContainer = document.querySelector(".progress");
 
-      const heading = document.createElement("h2");
-      heading.textContent = questionLabel;
-      card.appendChild(heading);
+ const correctButton = document.getElementById("correct");
+ const incorrectButton = document.getElementById("incorrect");
 
-      const [answerLabel, answerField] = createTextArea(
-        `answer-${index}`,
-        "Deine Antwort",
-        "Deine Antwort",
-        state.answers[index].answer,
-        value => {
-          state.answers[index].answer = value;
-          saveState();
-        }
-      );
+ document
+ .getElementById("startMarking")
+ .addEventListener("click", () => {
+ quizSection.hidden = true;
+ resultSection.hidden = true;
+ markingSection.hidden = false;
+ markingIndex = 0;
+ showMarkingItem();
+ });
 
-      const [songLabel, songField] = createTextInput(
-        `song-${index}`,
-        "Songtitel",
-        "Songtitel",
-        state.answers[index].songTitle,
-        value => {
-          state.answers[index].songTitle = value;
-          saveState();
-        }
-      );
+ function getMarkingItem(index) {
+ if (index < 30) {
+ const questionIndex = Math.floor(index / 3);
+ const itemWithinQuestion = index % 3;
+ const answer = state.answers[questionIndex];
 
-      const [artistLabel, artistField] = createTextInput(
-        `artist-${index}`,
-        "Interpret*in",
-        "Name der Interpretin oder des Interpreten",
-        state.answers[index].artist,
-        value => {
-          state.answers[index].artist = value;
-          saveState();
-        }
-      );
+ if (itemWithinQuestion === 0) {
+ return {
+ label: `${questionLabels[questionIndex]} — Antwort`,
+ value: answer.answer
+ };
+ }
 
-      card.append(
-        answerLabel,
-        answerField,
-        songLabel,
-        songField,
-        artistLabel,
-        artistField
-      );
+ if (itemWithinQuestion === 1) {
+ return {
+ label: `${questionLabels[questionIndex]} — Songtitel`,
+ value: answer.songTitle
+ };
+ }
 
-      questionsContainer.appendChild(card);
-    });
+ return {
+ label: `${questionLabels[questionIndex]} — Interpret*in`,
+ value: answer.artist
+ };
+ }
 
-    const bonusAnswerField = document.getElementById("bonusAnswer");
-    bonusAnswerField.value = state.bonusAnswer;
+ return {
+ label: "Bonusfrage — Gemeinsamkeit aller Songs (5 Punkte)",
+ value: state.bonusAnswer
+ };
+ }
 
-    bonusAnswerField.addEventListener("input", () => {
-      state.bonusAnswer = bonusAnswerField.value;
-      saveState();
-    });
+ // Berechnet die Punkte inklusive Bonusgewichtung.
+ function calculateScore() {
+ return state.marks.reduce((score, mark, index) => {
+ if (mark !== true) {
+ return score;
+ }
 
-    const quizSection = document.getElementById("quiz");
-    const markingSection = document.getElementById("marking");
-    const resultSection = document.getElementById("result");
-    const progressBar = document.getElementById("bar");
-    const progressContainer = document.querySelector(".progress");
+ // Der letzte Eintrag ist die Bonusfrage.
+ if (index === totalMarkingItems - 1) {
+ return score + bonusPoints;
+ }
 
-    document
-      .getElementById("startMarking")
-      .addEventListener("click", () => {
-        quizSection.hidden = true;
-        resultSection.hidden = true;
-        markingSection.hidden = false;
-        markingIndex = 0;
-        showMarkingItem();
-      });
+ return score + pointsPerAnswer;
+ }, 0);
+ }
 
-    function getMarkingItem(index) {
-      if (index < 30) {
-        const questionIndex = Math.floor(index / 3);
-        const itemWithinQuestion = index % 3;
-        const answer = state.answers[questionIndex];
+ function showMarkingItem() {
+ if (markingIndex >= totalMarkingItems) {
+ markingSection.hidden = true;
+ resultSection.hidden = false;
 
-        if (itemWithinQuestion === 0) {
-          return {
-            label: `${questionLabels[questionIndex]} — Antwort`,
-            value: answer.answer
-          };
-        }
+ const score = calculateScore();
 
-        if (itemWithinQuestion === 1) {
-          return {
-            label: `${questionLabels[questionIndex]} — Songtitel`,
-            value: answer.songTitle
-          };
-        }
+ document.getElementById("finalScore").textContent =
+ `${score} von ${maxScore} Punkten`;
 
-        return {
-          label: `${questionLabels[questionIndex]} — Interpret*in`,
-          value: answer.artist
-        };
-      }
+ document.getElementById("resultText").textContent =
+ score === maxScore
+ ? "Volle Punktzahl!"
+ : "Deine selbst bewertete Punktezahl steht oben.";
 
-      return {
-        label: "Bonusfrage — Gemeinsamkeit aller Songs",
-        value: state.bonusAnswer
-      };
-    }
+ progressBar.style.width = "100%";
+ progressContainer.setAttribute("aria-valuenow", totalMarkingItems);
 
-    function showMarkingItem() {
-      if (markingIndex >= totalMarkingItems) {
-        markingSection.hidden = true;
-        resultSection.hidden = false;
+ saveState();
+ return;
+ }
 
-        const score = state.marks.filter(mark => mark === true).length;
+ const item = getMarkingItem(markingIndex);
 
-        document.getElementById("finalScore").textContent =
-          `${score} von ${totalMarkingItems} Punkten`;
+ document.getElementById("markPrompt").textContent =
+ `Eintrag ${markingIndex + 1} von ${totalMarkingItems} — ${item.label}`;
 
-        document.getElementById("resultText").textContent =
-          score === totalMarkingItems
-            ? "Volle Punktzahl!"
-            : "Deine selbst bewertete Punktezahl steht oben.";
+ document.getElementById("theirAnswer").textContent =
+ item.value.trim() || "(Keine Antwort eingetragen)";
 
-        progressBar.style.width = "100%";
-        progressContainer.setAttribute("aria-valuenow", totalMarkingItems);
-        saveState();
-        return;
-      }
+ // Dynamische Punkteanzeige bei der Bewertung.
+ const isBonusQuestion = markingIndex === totalMarkingItems - 1;
 
-      const item = getMarkingItem(markingIndex);
+ correctButton.textContent = isBonusQuestion
+ ? `Richtig (+${bonusPoints} Punkte)`
+ : `Richtig (+${pointsPerAnswer} Punkt)`;
 
-      document.getElementById("markPrompt").textContent =
-        `Eintrag ${markingIndex + 1} von ${totalMarkingItems} — ${item.label}`;
+ incorrectButton.textContent = "Falsch (+0 Punkte)";
 
-      document.getElementById("theirAnswer").textContent =
-        item.value.trim() || "(Keine Antwort eingetragen)";
+ const progress = (markingIndex / totalMarkingItems) * 100;
+ progressBar.style.width = `${progress}%`;
+ progressContainer.setAttribute("aria-valuenow", markingIndex);
+ }
 
-      const progress = (markingIndex / totalMarkingItems) * 100;
-      progressBar.style.width = `${progress}%`;
-      progressContainer.setAttribute("aria-valuenow", markingIndex);
-    }
+ function markAnswer(isCorrect) {
+ state.marks[markingIndex] = isCorrect;
+ markingIndex++;
+ saveState();
+ showMarkingItem();
+ }
 
-    function markAnswer(isCorrect) {
-      state.marks[markingIndex] = isCorrect;
-      markingIndex++;
-      saveState();
-      showMarkingItem();
-    }
+ correctButton.addEventListener("click", () => markAnswer(true));
 
-    document
-      .getElementById("correct")
-      .addEventListener("click", () => markAnswer(true));
+ incorrectButton.addEventListener("click", () => markAnswer(false));
 
-    document
-      .getElementById("incorrect")
-      .addEventListener("click", () => markAnswer(false));
+ document
+ .getElementById("editAnswers")
+ .addEventListener("click", () => {
+ resultSection.hidden = true;
+ quizSection.hidden = false;
+ });
 
-    document
-      .getElementById("editAnswers")
-      .addEventListener("click", () => {
-        resultSection.hidden = true;
-        quizSection.hidden = false;
-      });
+ document
+ .getElementById("restart")
+ .addEventListener("click", () => {
+ const confirmed = confirm(
+ "Gespeicherte Antworten und Punktezahl auf diesem Gerät löschen?"
+ );
 
-    document
-      .getElementById("restart")
-      .addEventListener("click", () => {
-        const confirmed = confirm(
-          "Gespeicherte Antworten und Punktezahl auf diesem Gerät löschen?"
-        );
-
-        if (confirmed) {
-          localStorage.removeItem(storageKey);
-          state = createEmptyState();
-          location.reload();
-        }
-      });
-  </script>
+ if (confirmed) {
+ localStorage.removeItem(storageKey);
+ state = createEmptyState();
+ location.reload();
+ }
+ });
+ </script>
 </body>
 </html>
